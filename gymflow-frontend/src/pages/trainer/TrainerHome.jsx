@@ -3,80 +3,96 @@ import { useApp } from "../../context/AppContext";
 export default function TrainerHome({ onNavigate }) {
   const { currentUser, getTrainerAssignments, members, getTrainerWorkoutPlans } = useApp();
   const myAssignments = getTrainerAssignments(currentUser?.id);
-  const myPlans = getTrainerWorkoutPlans(currentUser?.id);
+  const myPlans       = getTrainerWorkoutPlans(currentUser?.id);
 
   return (
     <div>
       <div className="page-header">
-        <h1>Trainer Dashboard</h1>
-        <p>Manage your members and workout programmes.</p>
+        <div>
+          <h1>Trainer Dashboard</h1>
+          <p>Welcome back, {currentUser?.username}. Manage your members and workout programmes.</p>
+        </div>
+        <button className="btn btn-primary" onClick={() => onNavigate("create-workout")}>✏️ Create Plan</button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18, marginBottom: 32 }}>
+      {/* Stats */}
+      <div className="grid-3" style={{ marginBottom:24 }}>
         {[
-          { icon: "👥", label: "Assigned Members", value: myAssignments.length, color: "#0891b2" },
-          { icon: "📋", label: "Workout Plans", value: myPlans.length, color: "#10b981" },
-          { icon: "✅", label: "Availability", value: currentUser?.available ? "Available" : "Unavailable", color: currentUser?.available ? "#10b981" : "#ef4444" },
+          { icon:"👥", label:"Assigned Members", value:myAssignments.length, color:"#0891b2", bg:"#ecfeff", sub:"Active assignments" },
+          { icon:"📋", label:"Workout Plans",    value:myPlans.length,       color:"#10b981", bg:"#f0fdf4", sub:"Plans created" },
+          { icon:"✅", label:"Availability",     value:currentUser?.available?"Available":"Unavailable", color:currentUser?.available?"#10b981":"#ef4444", bg:currentUser?.available?"#f0fdf4":"#fef2f2", sub:"Toggle in profile" },
         ].map(s => (
-          <div key={s.label} className="stat-card" style={{ borderTop: `4px solid ${s.color}` }}>
-            <div className="stat-icon">{s.icon}</div>
-            <div className="stat-value" style={{ fontSize: 24 }}>{s.value}</div>
+          <div key={s.label} className="stat-card" style={{ borderTop:`3px solid ${s.color}` }}>
+            <div style={{ width:42, height:42, background:s.bg, borderRadius:10, display:"flex", alignItems:"center", justifyContent:"center", fontSize:19, marginBottom:12 }}>{s.icon}</div>
+            <div className="stat-value" style={{ fontSize:22 }}>{s.value}</div>
             <div className="stat-label">{s.label}</div>
+            <div style={{ fontSize:12, color:"#9ca3af", marginTop:6 }}>{s.sub}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-        {/* Assigned members */}
+      <div className="grid-2">
+        {/* Members */}
         <div className="card">
-          <h3 style={{ marginBottom: 18 }}>My Members</h3>
+          <div className="section-title">My Members <span className="badge badge-cyan">{myAssignments.length}</span></div>
           {myAssignments.length === 0 ? (
-            <div style={{ textAlign: "center", padding: 32, color: "#9ca3af" }}>
-              <div style={{ fontSize: 32, marginBottom: 8 }}>👥</div>
-              No members assigned yet.
-            </div>
+            <div className="empty-state"><div className="empty-icon">👥</div><h3>No members assigned</h3><p>The admin will assign members to you soon.</p></div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:2 }}>
               {myAssignments.map(a => {
-                const member = members.find(m => m.id === a.memberId);
+                const member  = members.find(m => m.id === a.memberId);
                 const hasPlan = myPlans.find(p => p.memberId === a.memberId);
-                return member ? (
-                  <div key={a.memberId} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px", background: "#f9fafb", borderRadius: 10 }}>
-                    <div>
-                      <div style={{ fontWeight: 600, color: "#111827", fontSize: 14 }}>{member.username}</div>
-                      <div style={{ fontSize: 12, color: "#9ca3af" }}>Since {a.date}</div>
+                if (!member) return null;
+                return (
+                  <div key={a.memberId} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"12px 0", borderBottom:"1px solid #f3f4f6" }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                      <div style={{ width:34, height:34, borderRadius:"50%", background:"#eff6ff", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700, fontSize:13, color:"#2563eb" }}>{member.username.charAt(0).toUpperCase()}</div>
+                      <div>
+                        <div style={{ fontWeight:600, fontSize:14, color:"#111827" }}>{member.username}</div>
+                        <div style={{ fontSize:12, color:"#9ca3af" }}>Since {a.date}</div>
+                      </div>
                     </div>
                     {hasPlan
-                      ? <span className="badge badge-green">Plan Created</span>
-                      : <button onClick={() => onNavigate("create-workout")} style={{ fontSize: 12, color: "#2563eb", background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}>Create Plan →</button>
+                      ? <span className="badge badge-green">Plan ✓</span>
+                      : <button className="btn btn-sm btn-outline" onClick={() => onNavigate("create-workout")}>Create Plan</button>
                     }
                   </div>
-                ) : null;
+                );
               })}
             </div>
           )}
         </div>
 
-        {/* Quick actions */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="card" style={{ cursor: "pointer" }} onClick={() => onNavigate("trainer-profile")}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 48, height: 48, borderRadius: 12, background: "#ecfeff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>👤</div>
-              <div>
-                <div style={{ fontWeight: 700, color: "#111827" }}>Edit My Profile</div>
-                <div style={{ fontSize: 13, color: "#9ca3af" }}>Update specialty & availability</div>
+        {/* Quick Actions */}
+        <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+          <div className="card card-hover" onClick={() => onNavigate("trainer-profile")}>
+            <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+              <div style={{ width:46, height:46, borderRadius:12, background:"#ecfeff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>👤</div>
+              <div style={{ flex:1 }}>
+                <div style={{ fontWeight:700, color:"#111827", fontSize:15, marginBottom:2 }}>Edit My Profile</div>
+                <div style={{ fontSize:13, color:"#9ca3af" }}>Update specialty, bio & availability</div>
               </div>
-              <div style={{ marginLeft: "auto" }}>→</div>
+              <span style={{ color:"#9ca3af" }}>→</span>
             </div>
           </div>
-          <div className="card" style={{ cursor: "pointer" }} onClick={() => onNavigate("create-workout")}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 48, height: 48, borderRadius: 12, background: "#f0fdf4", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>✏️</div>
-              <div>
-                <div style={{ fontWeight: 700, color: "#111827" }}>Create Workout Plan</div>
-                <div style={{ fontSize: 13, color: "#9ca3af" }}>Build a plan for an assigned member</div>
+          <div className="card card-hover" onClick={() => onNavigate("create-workout")}>
+            <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+              <div style={{ width:46, height:46, borderRadius:12, background:"#f0fdf4", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>✏️</div>
+              <div style={{ flex:1 }}>
+                <div style={{ fontWeight:700, color:"#111827", fontSize:15, marginBottom:2 }}>Create Workout Plan</div>
+                <div style={{ fontSize:13, color:"#9ca3af" }}>Build a plan for an assigned member</div>
               </div>
-              <div style={{ marginLeft: "auto" }}>→</div>
+              <span style={{ color:"#9ca3af" }}>→</span>
+            </div>
+          </div>
+          <div className="card card-hover" onClick={() => onNavigate("trainer-members")}>
+            <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+              <div style={{ width:46, height:46, borderRadius:12, background:"#eff6ff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, flexShrink:0 }}>👥</div>
+              <div style={{ flex:1 }}>
+                <div style={{ fontWeight:700, color:"#111827", fontSize:15, marginBottom:2 }}>View All Members</div>
+                <div style={{ fontSize:13, color:"#9ca3af" }}>See detailed member information</div>
+              </div>
+              <span style={{ color:"#9ca3af" }}>→</span>
             </div>
           </div>
         </div>

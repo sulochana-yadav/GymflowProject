@@ -3,8 +3,8 @@ import Sidebar from "../components/Sidebar";
 import AdminHome from "./admin/AdminHome";
 import AssignTrainerPage from "./admin/AssignTrainerPage";
 import ReportsPage from "./admin/ReportsPage";
-import CreateFitnessClass from "./fitness/CreateFitnessClass";
-import ViewFitnessClasses from "./fitness/ViewFitnessClasses";
+import AdminClassSchedulePage from "./AdminClassSchedulePage";
+
 export default function AdminDashboard() {
   const [page, setPage] = useState("admin-dashboard");
 
@@ -12,14 +12,10 @@ export default function AdminDashboard() {
     switch (page) {
       case "assign-trainer": return <AssignTrainerPage />;
       case "reports": return <ReportsPage />;
-      case "fitness-create":
-      return <CreateFitnessClass />;
-
-      case "fitness-view":
-      return <ViewFitnessClasses />;
-      case "fitness-classes": return <ViewFitnessClasses />;
-      default: 
-      return <AdminHome onNavigate={setPage} />;
+      case "fitness-create": return <AdminClassSchedulePage />;
+      case "fitness-view": return <AdminClassSchedulePage />;
+      case "fitness-classes": return <AdminClassSchedulePage />;
+      default: return <AdminHome onNavigate={setPage} />;
     }
   };
 
